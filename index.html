@@ -37,6 +37,11 @@ main{padding:24px 22px}.pagehead{display:flex;justify-content:space-between;alig
 <header class="topbar">
  <div class="brand"><div class="brandmark">DV</div><div><div class="brandname">DAILY VICTORY</div><div class="brandtag">PERSONAL PERFORMANCE SYSTEM</div></div></div>
  <div class="topdate" id="topDate"></div>
+<div class="auth-area">
+  <span id="authUser" class="topdate">Не авторизовано</span>
+  <button class="btn" id="signInBtn" type="button">Увійти через Google</button>
+  <button class="btn" id="signOutBtn" type="button" hidden>Вийти</button>
+</div>
 </header>
 <main>
  <div class="pagehead"><div><div class="eyebrow" id="eyebrow">DAILY OPERATIONS</div><h1 id="pageTitle">Today</h1><div class="sub" id="pageSub">Планування та виконання завдань</div></div><div class="btnrow" id="headActions"></div></div>
@@ -95,13 +100,21 @@ main{padding:24px 22px}.pagehead{display:flex;justify-content:space-between;alig
   <div class="card" style="margin-top:16px">
    <div class="cardhead"><div class="cardtitle">DATA MANAGEMENT</div></div>
    <div class="btnrow"><button class="btn soft" id="exportData">Export backup</button><button class="btn soft" id="importButton">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div>
-   <div class="notice">Дані зберігаються локально в цьому браузері на цьому пристрої. Експортуй резервну копію регулярно, особливо перед очищенням даних браузера або переходом на інший телефон.</div>
+   <div class="notice">Дані зберігаються локально та синхронізуються з твоїм акаунтом після входу. Експортуй резервну копію регулярно.</div>
   </div>
  </section>
 </main>
 </div>
 <nav class="bottomnav"><div class="inner"><button class="active" data-page="today"><span class="ico">▦</span>Today</button><button data-page="calendar"><span class="ico">▣</span>Calendar</button><button data-page="progress"><span class="ico">↗</span>Progress</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Supabase project configuration. The publishable key is intended for browser use.
+const SUPABASE_URL = 'https://gnjbwexgfiesawkddhsw.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_euLH_CkFWj3GAZpBkckxkA__mcWndnO';
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+let cloudReady = false;
+let syncTimer = null;
 const KEY='daily-victory-v1';
 const iso=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const today=iso(new Date());
@@ -109,7 +122,87 @@ const defaultTasks=['Прокинутись','Потренуватись','По�
 let data=load();
 let selectedDate=today, monthCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1), currentPage='today';
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.days&&x.settings&&Array.isArray(x.template))return x}catch(e){}return {settings:{threshold:70,increment:.1},template:[...defaultTasks],days:{}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(data));
+  if(currentUser && cloudReady){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(syncToCloud,700);
+  }
+}
+async function syncToCloud(){
+  if(!currentUser || !cloudReady) return;
+  const payload={user_id:currentUser.id,data,updated_at:new Date().toISOString()};
+  const {error}=await supabaseClient.from('user_data').upsert(payload,{onConflict:'user_id'});
+  if(error){console.error('Cloud sync failed:',error);setAuthStatus('Помилка синхронізації');}
+  else setAuthStatus('Синхронізовано');
+}
+function setAuthStatus(message){
+  const el=document.getElementById('authUser');
+  if(el) el.textContent=message;
+}
+function updateAuthUI(user){
+  const signIn=document.getElementById('signInBtn');
+  const signOut=document.getElementById('signOutBtn');
+  if(user){
+    setAuthStatus(user.email || 'Google account');
+    signIn.hidden=true;
+    signOut.hidden=false;
+  }else{
+    setAuthStatus('Не авторизовано');
+    signIn.hidden=false;
+    signOut.hidden=true;
+  }
+}
+async function handleSession(session){
+  const user=session?.user || null;
+  if(!user){currentUser=null;cloudReady=false;updateAuthUI(null);return;}
+  if(currentUser?.id===user.id && cloudReady){updateAuthUI(user);return;}
+  currentUser=user;
+  cloudReady=false;
+  updateAuthUI(user);
+  setAuthStatus('Завантаження даних…');
+  const {data:row,error}=await supabaseClient.from('user_data').select('data').eq('user_id',user.id).maybeSingle();
+  if(error){
+    console.error('Cloud load failed:',error);
+    setAuthStatus('Помилка завантаження');
+    return;
+  }
+  if(row?.data){
+    data=row.data;
+    localStorage.setItem(KEY,JSON.stringify(data));
+  }else{
+    // First sign-in: migrate this browser's existing local data to the account.
+    const {error:insertError}=await supabaseClient.from('user_data').upsert(
+      {user_id:user.id,data,updated_at:new Date().toISOString()},
+      {onConflict:'user_id'}
+    );
+    if(insertError){console.error('Initial cloud save failed:',insertError);setAuthStatus('Помилка першого збереження');return;}
+  }
+  cloudReady=true;
+  updateAuthUI(user);
+  setAuthStatus('Синхронізовано');
+  render();
+}
+document.getElementById('signInBtn').addEventListener('click',async()=>{
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.origin+window.location.pathname}
+  });
+  if(error){console.error(error);alert('Не вдалося розпочати вхід через Google: '+error.message);}
+});
+document.getElementById('signOutBtn').addEventListener('click',async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){console.error(error);alert('Не вдалося вийти: '+error.message);}
+});
+async function initAuth(){
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error) console.error('Session check failed:',error);
+  await handleSession(session);
+  supabaseClient.auth.onAuthStateChange((_event,nextSession)=>{
+    // Defer async work out of the auth callback to avoid blocking Supabase's auth lock.
+    setTimeout(()=>handleSession(nextSession),0);
+  });
+}
 function getDay(date,create=false){if(!data.days[date]&&create){data.days[date]={tasks:data.template.map((name,i)=>({id:`${Date.now()}-${i}`,name,done:false})),createdAt:new Date().toISOString()};save()}return data.days[date]}
 function stats(){let wins=0,losses=0,completed=0,totalTasks=0,recorded=0;Object.entries(data.days).forEach(([date,d])=>{if(!d.tasks?.length)return;let n=d.tasks.filter(t=>t.done).length,p=n/d.tasks.length*100;completed+=n;totalTasks+=d.tasks.length;if(p>=data.settings.threshold){wins++;recorded++}else if(date<today){losses++;recorded++}});return {wins,losses,recorded,completed,totalTasks,rate:recorded?wins/recorded*100:0,global:Math.min(100,wins*data.settings.increment)}}
 function dayInfo(date){const d=getDay(date);if(!d||!d.tasks.length)return {count:0,done:0,pct:0,status:'pending'};const done=d.tasks.filter(t=>t.done).length,pct=done/d.tasks.length*100;let status=pct>=data.settings.threshold?'win':date>=today?'pending':'lose';return {count:d.tasks.length,done,pct,status}}
@@ -132,5 +225,6 @@ document.getElementById('exportData').addEventListener('click',()=>{const blob=n
 document.getElementById('importButton').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.days||!x.settings||!Array.isArray(x.template))throw Error();if(!confirm('Імпорт замінить поточні дані. Продовжити?'))return;data=x;save();render();alert('Резервну копію відновлено.')}catch(err){alert('Не вдалося прочитати резервну копію.')}e.target.value=''});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
+initAuth();
 </script>
 </body></html>
