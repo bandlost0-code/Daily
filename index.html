@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Daily Victory — персональна система планування та обліку прогресу.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Daily Victory</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#182230;--muted:#6b7788;--line:#e3e8ef;--navy:#101827;--blue:#315f91;--blue2:#eaf1f8;--green:#16845b;--greenbg:#e7f5ee;--red:#bd4b4b;--redbg:#faecec;--amber:#9b6a16;--amberbg:#fff5df;--shadow:0 8px 28px rgba(23,39,58,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1080px;margin:auto;min-height:100vh;padding-bottom:90px}
+.topbar{background:var(--navy);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:34px;height:34px;border:1px solid #718096;border-radius:9px;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brandname{font-size:14px;font-weight:800;letter-spacing:1.6px}.brandtag{font-size:10px;color:#aab6c6;letter-spacing:1.4px;margin-top:1px}
+.topdate{font-size:12px;color:#c3ccda;text-align:right}
+main{padding:24px 22px}.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}.eyebrow{font-size:10px;letter-spacing:1.7px;font-weight:800;color:var(--muted);text-transform:uppercase}.pagehead h1{font-size:27px;letter-spacing:-.7px;margin:5px 0 0}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.nav{display:flex;gap:6px;background:#e8edf3;padding:4px;border-radius:12px;margin-bottom:20px}.nav button{border:0;background:transparent;color:#5e6b7b;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:700;flex:1}.nav button.active{background:white;color:var(--ink);box-shadow:0 2px 7px #15263b12}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:var(--shadow)}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.cardtitle{font-size:13px;font-weight:800;letter-spacing:.3px}.smallcaps{font-size:10px;letter-spacing:1.3px;color:var(--muted);font-weight:800}
+.dateinput{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:white;color:var(--ink);font-size:12px}
+.metricrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.metric{background:#f7f9fb;border:1px solid var(--line);border-radius:12px;padding:12px}.metric .value{font-size:23px;font-weight:800;letter-spacing:-.8px}.metric .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+.progress-track{height:11px;background:#e9edf2;border-radius:20px;overflow:hidden}.progress-fill{height:100%;background:var(--blue);border-radius:20px;transition:width .2s}.progress-fill.global{background:var(--green)}
+.scale{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:1.2px;margin-top:8px}.lose{color:var(--red)}.win{color:var(--green)}
+.statusline{display:flex;align-items:center;justify-content:space-between;margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}.status{font-size:11px;font-weight:800;letter-spacing:1px;padding:6px 10px;border-radius:7px}.status.win{background:var(--greenbg)}.status.lose{background:var(--redbg)}.status.neutral{background:var(--amberbg);color:var(--amber)}.status.pending{background:#edf0f4;color:#657184}
+.tasklist{display:flex;flex-direction:column;gap:2px}.task{display:flex;align-items:center;gap:12px;padding:12px 5px;border-bottom:1px solid #edf0f4}.task:last-child{border:0}.check{appearance:none;width:21px;height:21px;border:1.6px solid #aab5c3;border-radius:50%;margin:0;flex:none;display:grid;place-items:center;background:white}.check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";font-size:13px;color:white;font-weight:800}.taskname{flex:1;font-size:14px}.task.done .taskname{color:#8994a2;text-decoration:line-through}.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700}.btn.primary{background:var(--navy);border-color:var(--navy);color:white}.btn.soft{background:var(--blue2);border-color:#dce7f1;color:var(--blue)}.btn.danger{color:var(--red)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.addrow{display:flex;gap:8px;margin-top:13px}.addrow input,.field input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:white;color:var(--ink);font-size:13px}
+.globalnum{font-size:39px;font-weight:850;letter-spacing:-1.8px;margin:8px 0 2px}.globalmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:8px}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}.statbox{padding:13px;border:1px solid var(--line);border-radius:11px}.statbox strong{display:block;font-size:21px}.statbox span{font-size:10px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.calday{aspect-ratio:1;border:1px solid var(--line);border-radius:9px;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);font-size:12px}.calday .dot{width:5px;height:5px;border-radius:50%;background:#cbd3dd}.calday.winDay{background:var(--greenbg);border-color:#c8e8d7}.calday.winDay .dot{background:var(--green)}.calday.loseDay{background:var(--redbg);border-color:#f0d0d0}.calday.loseDay .dot{background:var(--red)}.calday.selected{outline:2px solid var(--blue);outline-offset:1px}.calday.other{opacity:.32}.weekday{font-size:10px;color:var(--muted);text-align:center;padding:4px}
+.section{display:none}.section.active{display:block}.settingrow{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}.settingrow:last-child{border:0}.settingrow strong{font-size:13px;display:block}.settingrow small{font-size:11px;color:var(--muted)}.settingrow input[type=number]{width:95px;border:1px solid var(--line);border-radius:8px;padding:8px}.templateitem{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0f4}.templateitem span{flex:1;font-size:13px}.templateitem button{border:0;background:transparent;color:var(--red);font-size:18px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottomnav .inner{width:min(1080px,100%);display:flex;gap:5px}.bottomnav button{flex:1;border:0;background:transparent;color:#687587;padding:8px 4px;border-radius:9px;font-size:10px;font-weight:700}.bottomnav button.active{background:var(--blue2);color:var(--blue)}.bottomnav .ico{display:block;font-size:17px;margin-bottom:2px}
+.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:13px}.monthnav{display:flex;align-items:center;gap:10px}.monthnav strong{min-width:125px;text-align:center;font-size:13px}.iconbtn{border:1px solid var(--line);background:white;border-radius:8px;width:30px;height:30px}
+@media(max-width:720px){main{padding:19px 14px}.topbar{padding:15px}.pagehead{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.metricrow{gap:7px}.metric{padding:10px}.metric .value{font-size:20px}.card{padding:15px}.nav{display:none}.pagehead h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brandmark">DV</div><div><div class="brandname">DAILY VICTORY</div><div class="brandtag">PERSONAL PERFORMANCE SYSTEM</div></div></div>
+ <div class="topdate" id="topDate"></div>
+</header>
+<main>
+ <div class="pagehead"><div><div class="eyebrow" id="eyebrow">DAILY OPERATIONS</div><h1 id="pageTitle">Today</h1><div class="sub" id="pageSub">Планування та виконання завдань</div></div><div class="btnrow" id="headActions"></div></div>
+ <nav class="nav" id="topNav"><button class="active" data-page="today">Today</button><button data-page="calendar">Calendar</button><button data-page="progress">Progress</button><button data-page="settings">Settings</button></nav>
+ <section class="section active" id="today">
+  <div class="grid">
+   <div class="card">
+    <div class="cardhead"><div class="cardtitle">DAILY TASKS</div><input class="dateinput" type="date" id="dayPicker"></div>
+    <div class="metricrow"><div class="metric"><div class="value" id="doneCount">0/0</div><div class="label">Completed</div></div><div class="metric"><div class="value" id="dayPercent">0%</div><div class="label">Completion</div></div><div class="metric"><div class="value" id="dayWin">—</div><div class="label">Result</div></div></div>
+    <div class="progress-track"><div class="progress-fill" id="dayBar" style="width:0%"></div></div>
+    <div class="scale"><span class="lose">LOSE</span><span class="win">WIN · 70%</span></div>
+    <div class="statusline"><span class="smallcaps">DAY STATUS</span><span class="status pending" id="dayStatus">IN PROGRESS</span></div>
+    <div style="height:13px"></div><div class="tasklist" id="taskList"></div>
+    <div class="addrow"><input id="newTask" maxlength="80" placeholder="Додати завдання…"><button class="btn primary" id="addTask">Add</button></div>
+    <div class="notice">Завдання можна відмічати або змінювати для кожної дати окремо. Нові дні отримують список із шаблону.</div>
+   </div>
+   <div class="card">
+    <div class="cardhead"><div class="cardtitle">GLOBAL PROGRESS</div><span class="smallcaps">2027–2032</span></div>
+    <div class="globalnum" id="globalPercent">0.0%</div>
+    <div class="progress-track"><div class="progress-fill global" id="globalBar" style="width:0%"></div></div>
+    <div class="globalmeta"><span>0%</span><span>100%</span></div>
+    <div class="statgrid"><div class="statbox"><strong id="wins">0</strong><span>Win days</span></div><div class="statbox"><strong id="losses">0</strong><span>Lose days</span></div><div class="statbox"><strong id="totalDays">0</strong><span>Recorded days</span></div><div class="statbox"><strong id="winRate">—</strong><span>Win rate</span></div></div>
+    <div class="notice">Кожен день із результатом WIN додає 0,1 відсоткового пункту. Прогрес не зменшується через дні LOSE.</div>
+   </div>
+  </div>
+ </section>
+ <section class="section" id="calendar">
+  <div class="card">
+   <div class="cardhead"><div class="cardtitle">DAILY RECORDS</div><div class="monthnav"><button class="iconbtn" id="prevMonth">‹</button><strong id="monthLabel"></strong><button class="iconbtn" id="nextMonth">›</button></div></div>
+   <div class="calendar" id="calendarGrid"></div>
+   <div class="notice">Зелений — Win, червоний — Lose, сірий — день без зафіксованого результату. Натисни на дату, щоб відкрити її.</div>
+  </div>
+ </section>
+ <section class="section" id="progress">
+  <div class="grid">
+   <div class="card"><div class="cardtitle">LIFETIME PROGRESS</div><div class="globalnum" id="progressBig">0.0%</div><div class="progress-track"><div class="progress-fill global" id="progressBarBig" style="width:0%"></div></div><div class="globalmeta"><span>START</span><span>100% TARGET</span></div><div class="notice" id="remainingText"></div></div>
+   <div class="card"><div class="cardtitle">PERFORMANCE SUMMARY</div><div class="statgrid"><div class="statbox"><strong id="pWins">0</strong><span>Win days</span></div><div class="statbox"><strong id="pLosses">0</strong><span>Lose days</span></div><div class="statbox"><strong id="pRate">—</strong><span>Win rate</span></div><div class="statbox"><strong id="pTasks">0</strong><span>Tasks completed</span></div></div></div>
+  </div>
+ </section>
+ <section class="section" id="settings">
+  <div class="grid">
+   <div class="card">
+    <div class="cardhead"><div class="cardtitle">SYSTEM PARAMETERS</div></div>
+    <div class="settingrow"><div><strong>Win threshold</strong><small>Мінімальна частка виконаних завдань</small></div><div><input type="number" id="thresholdInput" min="1" max="100" value="70"> %</div></div>
+    <div class="settingrow"><div><strong>Global increment</strong><small>Приріст за кожен день Win</small></div><div><input type="number" id="incrementInput" min="0.01" max="10" step="0.01" value="0.1"> %</div></div>
+    <div class="settingrow"><div><strong>Task weighting</strong><small>Усі завдання мають однакову вагу</small></div><strong>Equal</strong></div>
+    <div class="btnrow" style="margin-top:16px"><button class="btn primary" id="saveSettings">Save settings</button></div>
+   </div>
+   <div class="card">
+    <div class="cardhead"><div class="cardtitle">DEFAULT TASK TEMPLATE</div></div>
+    <div class="notice" style="margin:0 0 10px">Цей шаблон копіюється під час створення нового дня. Зміни не переписують уже створені дні.</div>
+    <div id="templateList"></div>
+    <div class="addrow"><input id="templateInput" maxlength="80" placeholder="Нове типове завдання…"><button class="btn primary" id="addTemplate">Add</button></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+   <div class="cardhead"><div class="cardtitle">DATA MANAGEMENT</div></div>
+   <div class="btnrow"><button class="btn soft" id="exportData">Export backup</button><button class="btn soft" id="importButton">Import backup</button><input type="file" id="importFile" accept="application/json" hidden></div>
+   <div class="notice">Дані зберігаються локально в цьому браузері на цьому пристрої. Експортуй резервну копію регулярно, особливо перед очищенням даних браузера або переходом на інший телефон.</div>
+  </div>
+ </section>
+</main>
+</div>
+<nav class="bottomnav"><div class="inner"><button class="active" data-page="today"><span class="ico">▦</span>Today</button><button data-page="calendar"><span class="ico">▣</span>Calendar</button><button data-page="progress"><span class="ico">↗</span>Progress</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></div></nav>
+<script>
+const KEY='daily-victory-v1';
+const iso=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const today=iso(new Date());
+const defaultTasks=['Прокинутись','Потренуватись','Почитати','Робота над медіапродуктом','Робота над фрилансом','Вивчення англійської'];
+let data=load();
+let selectedDate=today, monthCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1), currentPage='today';
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.days&&x.settings&&Array.isArray(x.template))return x}catch(e){}return {settings:{threshold:70,increment:.1},template:[...defaultTasks],days:{}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function getDay(date,create=false){if(!data.days[date]&&create){data.days[date]={tasks:data.template.map((name,i)=>({id:`${Date.now()}-${i}`,name,done:false})),createdAt:new Date().toISOString()};save()}return data.days[date]}
+function stats(){let wins=0,losses=0,completed=0,totalTasks=0,recorded=0;Object.entries(data.days).forEach(([date,d])=>{if(!d.tasks?.length)return;let n=d.tasks.filter(t=>t.done).length,p=n/d.tasks.length*100;completed+=n;totalTasks+=d.tasks.length;if(p>=data.settings.threshold){wins++;recorded++}else if(date<today){losses++;recorded++}});return {wins,losses,recorded,completed,totalTasks,rate:recorded?wins/recorded*100:0,global:Math.min(100,wins*data.settings.increment)}}
+function dayInfo(date){const d=getDay(date);if(!d||!d.tasks.length)return {count:0,done:0,pct:0,status:'pending'};const done=d.tasks.filter(t=>t.done).length,pct=done/d.tasks.length*100;let status=pct>=data.settings.threshold?'win':date>=today?'pending':'lose';return {count:d.tasks.length,done,pct,status}}
+function fmtDate(date){return new Date(date+'T12:00:00').toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function setPage(page){currentPage=page;document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const meta={today:['DAILY OPERATIONS','Today','Планування та виконання завдань'],calendar:['ACTIVITY LOG','Calendar','Історія щоденних результатів'],progress:['LONG-TERM PERFORMANCE','Progress','Накопичувальний результат'],settings:['CONFIGURATION','Settings','Налаштування системи']};document.getElementById('eyebrow').textContent=meta[page][0];document.getElementById('pageTitle').textContent=meta[page][1];document.getElementById('pageSub').textContent=meta[page][2];render()}
+function renderToday(){document.getElementById('dayPicker').value=selectedDate;const d=getDay(selectedDate,true),v=dayInfo(selectedDate);document.getElementById('doneCount').textContent=`${v.done}/${v.count}`;document.getElementById('dayPercent').textContent=Math.round(v.pct)+'%';document.getElementById('dayWin').textContent=v.status==='win'?'WIN':v.status==='lose'?'LOSE':'—';document.getElementById('dayBar').style.width=v.pct+'%';const s=document.getElementById('dayStatus');s.className='status '+v.status;s.textContent=v.status==='win'?'WIN':v.status==='lose'?'LOSE':'IN PROGRESS';document.getElementById('taskList').innerHTML=d.tasks.map((t,i)=>`<label class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-index="${i}" ${t.done?'checked':''}><span class="taskname"></span><button class="btn danger removeTask" data-index="${i}" aria-label="Видалити">×</button></label>`).join('')||'<div class="empty">На цей день завдань немає.</div>';[...document.querySelectorAll('.task')].forEach((el,i)=>{const span=el.querySelector('.taskname');if(d.tasks[i])span.textContent=d.tasks[i].name});document.querySelectorAll('.check').forEach(c=>c.addEventListener('change',()=>{d.tasks[+c.dataset.index].done=c.checked;save();render()}));document.querySelectorAll('.removeTask').forEach(b=>b.addEventListener('click',()=>{d.tasks.splice(+b.dataset.index,1);save();render()}));}
+function renderStats(){const s=stats();['globalPercent','progressBig'].forEach(id=>document.getElementById(id).textContent=s.global.toFixed(1)+'%');['globalBar','progressBarBig'].forEach(id=>document.getElementById(id).style.width=s.global+'%');[['wins',s.wins],['losses',s.losses],['totalDays',s.recorded],['pWins',s.wins],['pLosses',s.losses],['pTasks',s.completed]].forEach(([id,v])=>document.getElementById(id).textContent=v);[['winRate',s.rate],['pRate',s.rate]].forEach(([id,v])=>document.getElementById(id).textContent=s.recorded?v.toFixed(1)+'%':'—');document.getElementById('remainingText').textContent=`До 100% залишилося ${(100-s.global).toFixed(1)}%. За поточного приросту це ще ${Math.ceil((100-s.global)/data.settings.increment)} переможних днів.`}
+function renderCalendar(){const y=monthCursor.getFullYear(),m=monthCursor.getMonth();document.getElementById('monthLabel').textContent=monthCursor.toLocaleDateString('uk-UA',{month:'long',year:'numeric'});const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);const labels=['ПН','ВТ','СР','ЧТ','ПТ','СБ','НД'];let out=labels.map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),info=dayInfo(key),cls=[d.getMonth()!==m?'other':'',key===selectedDate?'selected':'',info.status==='win'?'winDay':'',info.status==='lose'?'loseDay':''].join(' ');out+=`<button class="calday ${cls}" data-date="${key}"><span>${d.getDate()}</span><i class="dot"></i></button>`}document.getElementById('calendarGrid').innerHTML=out;document.querySelectorAll('.calday').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;setPage('today')}))}
+function renderTemplate(){document.getElementById('templateList').innerHTML=data.template.map((t,i)=>`<div class="templateitem"><span></span><button data-i="${i}" aria-label="Видалити">×</button></div>`).join('')||'<div class="empty">Шаблон порожній.</div>';document.querySelectorAll('.templateitem span').forEach((s,i)=>s.textContent=data.template[i]);document.querySelectorAll('.templateitem button').forEach(b=>b.addEventListener('click',()=>{data.template.splice(+b.dataset.i,1);save();renderTemplate()}))}
+function renderSettings(){document.getElementById('thresholdInput').value=data.settings.threshold;document.getElementById('incrementInput').value=data.settings.increment;renderTemplate()}
+function render(){document.getElementById('topDate').textContent=new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'short',year:'numeric'}).toUpperCase();if(currentPage==='today')renderToday();if(currentPage==='calendar')renderCalendar();if(currentPage==='settings')renderSettings();renderStats()}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+document.getElementById('dayPicker').addEventListener('change',e=>{selectedDate=e.target.value||today;render()});
+document.getElementById('addTask').addEventListener('click',()=>{const input=document.getElementById('newTask'),name=input.value.trim();if(!name)return;getDay(selectedDate,true).tasks.push({id:String(Date.now()),name,done:false});input.value='';save();render()});
+document.getElementById('newTask').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTask').click()});
+document.getElementById('prevMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar()});document.getElementById('nextMonth').addEventListener('click',()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar()});
+document.getElementById('saveSettings').addEventListener('click',()=>{const t=Number(document.getElementById('thresholdInput').value),inc=Number(document.getElementById('incrementInput').value);if(!(t>0&&t<=100&&inc>0&&inc<=10)){alert('Перевір значення. Поріг: 1–100%, приріст: більше 0 і до 10%.');return}data.settings={threshold:t,increment:inc};save();render();alert('Налаштування збережено.')});
+document.getElementById('addTemplate').addEventListener('click',()=>{const i=document.getElementById('templateInput'),v=i.value.trim();if(!v)return;data.template.push(v);i.value='';save();renderTemplate()});document.getElementById('templateInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('addTemplate').click()});
+document.getElementById('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='daily-victory-backup-'+today+'.json';a.click();URL.revokeObjectURL(url)});
+document.getElementById('importButton').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.days||!x.settings||!Array.isArray(x.template))throw Error();if(!confirm('Імпорт замінить поточні дані. Продовжити?'))return;data=x;save();render();alert('Резервну копію відновлено.')}catch(err){alert('Не вдалося прочитати резервну копію.')}e.target.value=''});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
